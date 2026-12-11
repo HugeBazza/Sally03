@@ -22,7 +22,7 @@ intents = discord.Intents.default()
 intents.message_content = True
 bot = commands.Bot(command_prefix ="!", intents=intents)
 
-
+global image_url
 
 # --- BOT LOGIN ---
 Sally = Bot()
@@ -62,6 +62,7 @@ async def on_ready():
 @bot.event
 async def on_message(message):
     #prevents bot from talking to its self and talking outside of sally channel
+    image_url = None
     if message.author == bot.user:
         return
     if message.channel.id != Sally.channel:
@@ -70,9 +71,16 @@ async def on_message(message):
 #Prompts Sally with "User Says... Sally do a flip"
     discord_input = f"{message.author} Says... {message.content}"
     print(discord_input)
+    if message.attachments:
+        # Gets the URL of the first attached file
+        image_url = message.attachments[0].url
+        print(image_url)
 
     try:
-        content = Sally.on_message(discord_input)
+        if image_url is None:
+            content = Sally.on_message(discord_input)
+        else:
+            content = Sally.on_image(discord_input,image_url)
 
         # More error handling to output to print out to channel
         if "error" in content:
