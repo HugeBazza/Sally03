@@ -1,5 +1,4 @@
 import os
-
 import discord
 from discord import (
     CategoryChannel,
@@ -7,12 +6,11 @@ from discord import (
     StageChannel,
     TextChannel,
     Thread,
-    VoiceChannel,
+    VoiceChannel, user,
 )
 from discord.abc import PrivateChannel
 from discord.ext import commands
 from dotenv import load_dotenv
-
 from runbot import Bot
 
 load_dotenv()
@@ -33,6 +31,15 @@ async def on_ready():
     await bot.tree.sync()
     print(f'We have logged in as {bot.user}')
 
+    #confirms sally channel with get_channel
+    channel: VoiceChannel | StageChannel | ForumChannel | TextChannel | CategoryChannel | Thread | PrivateChannel | None = bot.get_channel(Sally.channel)
+    print(Sally.channel)
+    if channel:
+        print ("Found Channel")
+    else:
+        print("Could not find channel!!!")
+
+    #creates chat thread with system prompt and messages channel when verified
     try:
         print("Initializing Sally's profile context...")
         sally_data = Sally.on_ready()
@@ -45,22 +52,16 @@ async def on_ready():
         else:
             print(sally_data)
             print("Sally initialized successfully!")
+            await channel.send('WARNING Sally03 Online!!!')
 
     except Exception as e:  # noqa: BLE001
         print(f"Failed to prime the AI profile: {e}")
-
-    #confirms sally channel with get_channel
-    channel: VoiceChannel | StageChannel | ForumChannel | TextChannel | CategoryChannel | Thread | PrivateChannel | None = bot.get_channel(Sally.channel)
-    print(Sally.channel)
-    if channel:
-        await channel.send ('WARNING Sally03 Online!!!')
-    else:
-        print("Could not find channel!!!")
 
 
 # --- BOT MESSAGE ---
 @bot.event
 async def on_message(message):
+
     #prevents bot from talking to its self and talking outside of sally channel
     image_url = None
     if message.author == bot.user:
@@ -68,7 +69,9 @@ async def on_message(message):
     if message.channel.id != Sally.channel:
         return
 
-#Prompts Sally with "User Says... Sally do a flip"
+    #Begin Typing
+    await message.channel.typing()
+    #Prompts Sally with "User Says... Sally do a flip"
     discord_input = f"{message.author} Says... {message.content}"
     print(discord_input)
     if message.attachments:

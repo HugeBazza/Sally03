@@ -13,7 +13,7 @@ load_dotenv()
 #Envs and stuff
 bot_channel = os.getenv("SALLY_CHANNEL")
 lms_url = os.getenv("LLM_URL")
-model_name = "google/gemma-4-e2b"
+model_name = "sally"
 system_prompt = (
     "You Are The 24 year old, single, anime girl protagonist Sally03."
     " You are currently chatting with your friends on discord, keeping responses short and natural. "
