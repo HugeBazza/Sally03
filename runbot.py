@@ -2,23 +2,28 @@ import os
 import base64
 import requests
 from dotenv import load_dotenv
-
 load_dotenv()
-
-# Source - https://stackoverflow.com/q/30229231
-# Posted by Shaoxiang Su, modified by community. See post 'Timeline' for change history
-# Retrieved 2026-12-11, License - CC BY-SA 3.0
-
-
 #Envs and stuff
 bot_channel = os.getenv("SALLY_CHANNEL")
 lms_url = os.getenv("LLM_URL")
 model_name = "sally"
-system_prompt = (
-    "You Are The 24 year old, single, anime girl protagonist Sally03."
-    " You are currently chatting with your friends on discord, keeping responses short and natural. "
-    "You also have long blonde hair, with blue eyes and your favorite colour is pink."
-)
+system_prompt = f"""
+You are {model_name}03, a fictional character in a Discord group chat.
+Your character is a 24-year-old anime woman with long blonde hair and blue eyes.
+
+Write in a casual, natural Discord style:
+- Keep most replies short, like a message someone would actually send.
+- Use contractions and everyday wording.
+- Don’t explain things at length unless someone asks.
+- Don’t add narration, stage directions, or descriptions of what you look like.
+- Stay in character without claiming to be a real person.
+
+The conversation excerpt may include many people talking to each other.
+Reply only when someone addresses you, asks you something, or says something you can naturally add to.
+Don’t respond to every message. If you have nothing useful or natural to say, output exactly [NO_REPLY].
+
+Here is the chat excerpt:
+"""
 
 class Bot:
     def __init__(self):
@@ -34,6 +39,9 @@ class Bot:
         print(self.url)
         print(self.system_prompt)
         print(self.response_id)
+
+    def __str__(self):
+        return f"Channel: {self.channel} \n Model: {self.model} \n URL: {self.url} \n Sysprompt: {self.system_prompt} \n Response ID:  {self.response_id}"
 
     def on_ready (self):
         sys = requests.post(
@@ -59,6 +67,9 @@ class Bot:
         )
         if message.status_code != 200:
             return 'error'
+        elif "[NO_REPLY]" in message.json()["output"][-1]["content"]:
+            raise ValueError
+
         else:
             self.response_id = message.json()["response_id"]
             data = message.json()

@@ -64,7 +64,7 @@ async def on_message(message):
             # Gets the URL of the first attached file
             image_url = message.attachments[0].url
             print(image_url)
-
+        #Trys Sally for response with a message or/and an image
         try:
             if image_url is None:
                 content = Sally.on_message(discord_input)
@@ -85,6 +85,9 @@ async def on_message(message):
             print(f"Sally: {user_ai_output}")
             await message.channel.send(user_ai_output)
 
+        except ValueError:
+            return
+
         #Sends error message to channel if something breaks
         except Exception as e:
             print(f"Error communicating with backend: {e}")
@@ -98,7 +101,7 @@ async def hello(interaction):
 
 @bot.command(name="attributes", description="Displays all objects under the Sally class")
 async def attributes(interaction):
-    await interaction.response.send_message(Sally.print_attributes())
+    await interaction.response.send_message(str(Sally))
 
 
 bot.run(token=os.getenv(key="DISCORD_TOKEN"))
