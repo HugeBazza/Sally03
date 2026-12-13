@@ -6,9 +6,9 @@ load_dotenv()
 #Envs and stuff
 bot_channel = os.getenv("SALLY_CHANNEL")
 lms_url = os.getenv("LLM_URL")
-model_name = "sally"
+model_name = "qwen/qwen3-vl-4b"
 system_prompt = f"""
-You are {model_name}03, a fictional character in a Discord group chat.
+You are Sally03, a fictional character in a Discord group chat.
 Your character is a 24-year-old anime woman with long blonde hair and blue eyes.
 
 Write in a casual, natural Discord style:
@@ -62,6 +62,7 @@ class Bot:
             self.url, json={
             "model": f"{self.model}",
             "input": f"{message}",
+            "max_output_tokens": 8000,
             "previous_response_id": f"{self.response_id}",
             }
         )
@@ -95,7 +96,9 @@ class Bot:
                     "type": "image",
                     "data_url": f"data:image/png;base64,{encoded_string}",
                     }],
+                "max_output_tokens": 8000,
                 "previous_response_id": f"{self.response_id}",
+
             }
         )
         if message.status_code != 200:
