@@ -32,6 +32,8 @@ class Bot:
         print(self.channel)
         print(self.model)
         print(self.url)
+        print(self.system_prompt)
+        print(self.response_id)
 
     def on_ready (self):
         sys = requests.post(
